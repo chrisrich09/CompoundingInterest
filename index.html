@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Young Saver - Compound Interest Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .currency-input {
+            display: flex;
+            align-items: center;
+            max-width: 300px;
+        }
+
+        .currency-symbol {
+            padding: 12px;
+            background: #e9ecef;
+            border: 2px solid #ddd;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .currency-input input {
+            flex: 1;
+            border-radius: 0 8px 8px 0;
+            margin: 0;
+            max-width: none;
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .calculations-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .calculation-card {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .calculation-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .calculation-card h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .scenario-1 {
+            border-left: 5px solid #e74c3c;
+        }
+
+        .scenario-1 h3 {
+            color: #e74c3c;
+        }
+
+        .scenario-2 {
+            border-left: 5px solid #f39c12;
+        }
+
+        .scenario-2 h3 {
+            color: #f39c12;
+        }
+
+        .scenario-3 {
+            border-left: 5px solid #27ae60;
+        }
+
+        .scenario-3 h3 {
+            color: #27ae60;
+        }
+
+        .card-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .final-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .scenario-1 .final-amount {
+            color: #e74c3c;
+        }
+
+        .scenario-2 .final-amount {
+            color: #f39c12;
+        }
+
+        .scenario-3 .final-amount {
+            color: #27ae60;
+        }
+
+        .gains {
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .gains.positive {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .gains.negative {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .chart-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .chart-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .calculations-section {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Young Saver</h1>
+            <p class="subtitle">Learn the Power of Compound Interest</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="monthlyAmount">How much can you save each month?</label>
+                <div class="currency-input">
+                    <span class="currency-symbol">£</span>
+                    <input 
+                        type="number" 
+                        id="monthlyAmount" 
+                        placeholder="Enter amount" 
+                        value="50" 
+                        min="0" 
+                        step="0.01"
+                    >
+                </div>
+                <p class="info-text">💡 Even small amounts grow over time!</p>
+            </div>
+        </div>
+
+        <div class="calculations-section">
+            <div class="calculation-card scenario-1">
+                <h3>Scenario 1: No Interest</h3>
+                <p class="card-description">Money kept in a regular account with 2% inflation eating away at its value.</p>
+                <div class="final-amount" id="result1">£0.00</div>
+                <p class="gains" id="gains1">Total saved: £0.00</p>
+            </div>
+
+            <div class="calculation-card scenario-2">
+                <h3>Scenario 2: Savings Account</h3>
+                <p class="card-description">3.5% annual interest in a savings account, adjusted for 2% inflation.</p>
+                <div class="final-amount" id="result2">£0.00</div>
+                <p class="gains positive" id="gains2">Total saved: £0.00</p>
+            </div>
+
+            <div class="calculation-card scenario-3">
+                <h3>Scenario 3: Stocks & Shares ISA</h3>
+                <p class="card-description">Average 10% annual returns, tax-free, adjusted for 2% inflation.</p>
+                <div class="final-amount" id="result3">£0.00</div>
+                <p class="gains positive" id="gains3">Total saved: £0.00</p>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>40-Year Growth Projection</h2>
+            <div class="chart-container">
+                <canvas id="savingsChart"></canvas>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #e74c3c;"></div>
+                    <span>No Interest (Inflation Only)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #f39c12;"></div>
+                    <span>Savings Account (3.5%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #27ae60;"></div>
+                    <span>Stocks & Shares ISA (10%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+</html>
